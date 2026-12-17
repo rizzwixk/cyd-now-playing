@@ -1,0 +1,69 @@
+{
+  "name": "cyd-now-playing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop controller for the CYD now-playing display",
+  "main": "main.js",
+  "author": "CYD Now-Playing contributors",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tools/test_protocol.js && node tools/test_art.js",
+    "test:art": "node tools/test_art.js",
+    "test:protocol": "node tools/test_protocol.js",
+    "pack": "electron-builder --win --x64 --dir --publish never",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "jimp": "^0.22.12"
+  },
+  "devDependencies": {
+    "electron": "^33.3.1",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  },
+  "build": {
+    "appId": "com.cydcontrol.app",
+    "productName": "CYD Control",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "tools/smtc-helper.ps1",
+        "to": "tools/smtc-helper.ps1"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "CYD-Control-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CYD Control"
+    }
+  }
+}

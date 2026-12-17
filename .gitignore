@@ -1,0 +1,8 @@
+.pio/
+.vscode/
+__pycache__/
+*.pyc
+tools/.tokens.json
+build.log
+app/node_modules/
+app/dist/

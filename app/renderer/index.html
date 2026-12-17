@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CYD Control</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="player">
+      <section class="artwork" aria-label="Album artwork">
+        <img id="cover" class="cover hidden" alt="Album art" />
+        <div id="cover-placeholder" class="cover placeholder" aria-hidden="true">♪</div>
+      </section>
+
+      <section class="now" aria-label="Now playing">
+        <p id="playback-source" class="source"></p>
+
+        <div class="meta">
+          <h1 id="track-title">Connect</h1>
+          <p id="track-artist" class="artist">Click Connect to sign in and link your display.</p>
+          <p id="track-album" class="album"></p>
+        </div>
+
+        <div class="timeline">
+          <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+          <div class="times">
+            <span id="time-pos">0:00</span>
+            <span id="time-dur">0:00</span>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="Playback controls">
+          <button class="control small" data-action="prev" title="Previous" aria-label="Previous">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.2v12H6zm3.3 6 8.7 6V6z"/></svg>
+          </button>
+          <button class="control primary" data-action="toggle" id="play-btn" title="Play/Pause" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>
+          </button>
+          <button class="control small" data-action="next" title="Next" aria-label="Next">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 6H18v12h-2.2zM6 6l8.7 6L6 18z"/></svg>
+          </button>
+        </div>
+
+        <div class="volume-row">
+          <span class="volume-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8v2.1a6.5 6.5 0 0 1 0 11.8V20a8.5 8.5 0 0 0 0-16z"/></svg>
+          </span>
+          <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Volume" disabled />
+          <span id="volume-value" class="volume-value">50%</span>
+        </div>
+
+        <p id="spotify-error" class="error hidden"></p>
+      </section>
+
+      <div class="corner-actions">
+        <button id="settings-btn" class="corner-action" type="button">Settings</button>
+        <button id="usb-connect-btn" class="corner-action connect-btn" type="button" title="Connect the display">
+          <span class="connect-dot" aria-hidden="true"></span>
+          <span>Connect</span>
+        </button>
+      </div>
+    </main>
+
+    <dialog id="settings-panel" class="settings-panel" aria-labelledby="settings-title">
+      <div class="settings-shell">
+        <header class="settings-head">
+          <div>
+            <p class="settings-kicker">CYD Control</p>
+            <h2 id="settings-title">Settings</h2>
+          </div>
+          <button id="close-settings" class="settings-close" type="button" aria-label="Close settings">×</button>
+        </header>
+
+        <div class="settings-content">
+          <section class="settings-section">
+            <div class="section-title"><h3>Spotify</h3></div>
+            <p id="account-name" class="account-name">Spotify is not connected</p>
+            <div class="settings-actions">
+              <button id="login-btn" class="btn primary small" type="button">Log in with Spotify</button>
+              <button id="logout-btn" class="btn small hidden" type="button">Log out</button>
+            </div>
+            <div class="field">
+              <label for="source-select">Now-playing source</label>
+              <select id="source-select" class="source-select">
+                <option value="auto">Automatic - Web API, falls back to this PC</option>
+                <option value="local">This PC - Spotify desktop app (no rate limits)</option>
+                <option value="api">Spotify Web API only</option>
+              </select>
+              <p id="source-hint" class="settings-hint"></p>
+            </div>
+            <div id="rate-limit-box" class="rate-limit-box hidden">
+              <p id="rate-limit-text" class="rate-limit-text"></p>
+              <button id="retry-api-btn" class="btn small" type="button">Retry Web API now</button>
+            </div>
+            <div class="field">
+              <label for="client-id">Client ID</label>
+              <div class="field-row">
+                <input id="client-id" type="text" spellcheck="false" autocomplete="off" placeholder="Spotify app Client ID" />
+                <button id="save-settings" class="btn small" type="button">Save</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Redirect URI</label>
+              <div class="auth-copy">
+                <code id="redirect-uri"></code>
+                <button id="copy-redirect" class="btn small" type="button">Copy</button>
+              </div>
+            </div>
+            <p class="settings-hint">
+              Add this redirect URI in your Spotify app. Playback control requires Spotify Premium.
+              <a href="#" id="dashboard-link">Open Spotify Developer Dashboard</a>
+            </p>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-title">
+              <h3>Display</h3>
+              <div class="section-actions">
+                <button id="portrait-toggle" class="btn small toggle-btn" type="button" aria-pressed="false">Portrait mode: Off</button>
+                <button id="test-btn" class="btn small" type="button">Test card</button>
+              </div>
+            </div>
+            <div id="device-list" class="device-list"></div>
+            <p class="settings-hint">
+              CYD Control talks to the display over USB. Wi-Fi is not used.
+              Portrait mode rotates the display to 240×320 and saves the choice in the app.
+            </p>
+          </section>
+
+          <section class="settings-section">
+            <div class="section-title"><h3>Activity</h3></div>
+            <ul id="log" class="log"></ul>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="../src/protocol.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>
